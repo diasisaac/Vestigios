@@ -23,23 +23,27 @@ export function PrimeiraMateria({ conteudo }: PrimeiraMateriaProps) {
         <div className="flex flex-col gap-12 py-5">
           {blocos.map((bloco, indice) => (
             <div key={indice} className="flex flex-col gap-4">
-              <h3 className="font-newsreader text-28 leading-subtitulo font-medium tracking-titulo text-ruina-900 md:text-36 lg:text-40">
-                <Texto valor={bloco.subtitulo} />
-              </h3>
+              {bloco.subtitulo ? (
+                <h3 className="font-newsreader text-28 leading-subtitulo font-medium tracking-titulo text-ruina-900 md:text-36 lg:text-40">
+                  <Texto valor={bloco.subtitulo} />
+                </h3>
+              ) : null}
               <p className="font-public-sans text-16 leading-texto font-medium tracking-texto text-texto-materia md:text-18">
                 <Texto valor={bloco.texto} />
               </p>
             </div>
           ))}
         </div>
-        <figure className="flex flex-col items-center gap-3.5 pt-10 text-center">
-          <blockquote className="font-dm-serif-display text-28 leading-citacao tracking-titulo text-ferrugem-600 md:text-36 lg:text-48">
-            <Texto valor={citacao.texto} />
-          </blockquote>
-          <figcaption className="font-ibm-plex-mono text-14 leading-texto font-medium tracking-texto text-texto-materia lg:text-18">
-            <Texto valor={citacao.autor} />
-          </figcaption>
-        </figure>
+        {citacao ? (
+          <figure className="flex flex-col items-center gap-3.5 pt-10 text-center">
+            <blockquote className="font-dm-serif-display text-28 leading-citacao tracking-titulo text-ferrugem-600 md:text-36 lg:text-48">
+              <Texto valor={citacao.texto} />
+            </blockquote>
+            <figcaption className="font-ibm-plex-mono text-14 leading-texto font-medium tracking-texto text-texto-materia lg:text-18">
+              <Texto valor={citacao.autor} />
+            </figcaption>
+          </figure>
+        ) : null}
       </Container>
     </section>
   );

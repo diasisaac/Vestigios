@@ -9,10 +9,16 @@ interface MarcadorPredioProps {
   onSelecionar: () => void;
 }
 
+/**
+ * O Figma desenha três variantes de cor para o marcador e o mapa tem quatro
+ * situações; `ocupado` usa o `salmao/300`, o primitivo de `dado/a-apurar`,
+ * até o Design definir a quarta cor.
+ */
 export const COR_SITUACAO: Record<SituacaoPredio, string> = {
   abandonado: "bg-dado-abandonado",
-  reversao: "bg-dado-reversao",
-  a_confirmar: "bg-dado-a-confirmar",
+  em_restauro: "bg-dado-reversao",
+  ocupado: "bg-salmao-300",
+  demolido: "bg-dado-a-confirmar",
 };
 
 /**

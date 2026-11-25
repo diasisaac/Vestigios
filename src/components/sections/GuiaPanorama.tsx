@@ -57,14 +57,13 @@ export function GuiaPanorama({ conteudo }: GuiaPanoramaProps) {
                 />
               ))}
             </div>
-            <PendenciaApuracao
-              pendencia={foraDaConta.pendencia}
-              className="w-full max-w-99.75"
-            />
+            <p className={`max-w-153.75 ${TEXTO}`}>
+              <Texto valor={foraDaConta.nota} />
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-col gap-6.5">
+        <div id={custo.alvo} className="flex flex-col gap-6.5">
           <h4 className={TITULO}>{custo.titulo}</h4>
           <div className="flex flex-col gap-4.5 md:flex-row">
             <EspacoReservado

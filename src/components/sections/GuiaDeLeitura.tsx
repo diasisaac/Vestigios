@@ -1,5 +1,6 @@
 import type { ConteudoGuia } from "../../types/pagina-inicial";
 import { Container } from "../layout/Container";
+import { Texto } from "../ui/Texto";
 import { CapituloGuia } from "../ui/CapituloGuia";
 import { GuiaDeterioracao } from "./GuiaDeterioracao";
 import { GuiaDuracao } from "./GuiaDuracao";
@@ -25,6 +26,7 @@ export function GuiaDeLeitura({ conteudo }: GuiaDeLeituraProps) {
     <GuiaPanorama key="panorama" conteudo={conteudo.panorama} />,
   ];
 
+  const rotuloFontes = `${conteudo.fontes.rotulo}: `;
   const rotuloDoTotal = "/" + String(capitulos.length);
 
   return (
@@ -52,6 +54,13 @@ export function GuiaDeLeitura({ conteudo }: GuiaDeLeituraProps) {
             </CapituloGuia>
           ))}
         </div>
+        <p className="max-w-174.75 font-public-sans text-16 leading-texto font-medium tracking-texto text-tinta-600 md:text-18">
+          <Texto valor={conteudo.fechamento} />
+        </p>
+        <p className="border-t border-ruina-400 pt-4 font-ibm-plex-mono text-14 leading-texto tracking-texto text-texto-materia">
+          <strong className="font-bold">{rotuloFontes}</strong>
+          {conteudo.fontes.texto}
+        </p>
       </Container>
     </section>
   );

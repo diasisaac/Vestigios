@@ -1,6 +1,6 @@
 /*
  * Gera src/prototipo/mapa-base.json: os bairros e a água do Recife como
- * `path` SVG já projetados, com centro e caixa de cada bairro, a posição de cada prédio do mock e os
+ * `path` SVG já projetados, com centro e caixa de cada bairro, a posição de cada prédio oficial e os
  * enquadramentos (ADR-021).
  *
  * Bases da Prefeitura do Recife (dados.recife.pe.gov.br, ODbL), fora do Git:
@@ -10,11 +10,11 @@
  *   https://dados.recife.pe.gov.br/dataset/1702c764-ec7a-4ef0-9861-8acd0e40c819/resource/dc655db0-6b58-4334-8d72-1ef666de4b86/download/recursos-hidricos.geojson
  *
  * Uso: node scripts/gerar-mapa-prototipo.mjs caminho/bairros.geojson caminho/recursos-hidricos.geojson
- * O Node lê o .ts do mock direto, removendo os tipos, a partir do 22.18.
+ * O Node lê o .ts dos prédios direto, removendo os tipos, a partir do 22.18.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { geoMercator } from "d3-geo";
-import { prediosMock } from "../src/prototipo/mapa-mock.ts";
+import { prediosOficiais } from "../src/content/mapa-predios.ts";
 
 const LADO = 1000;
 const MARGEM = 24;
@@ -24,12 +24,13 @@ const PASSO_MINIMO = 0.7;
 // Abaixo de 2 ha (canais e riachos) a água some até no enquadramento do
 // Centro; os 42 corpos maiores somam 99% da área.
 const AREA_MINIMA_AGUA_M2 = 20_000;
+// O Casarão da Várzea fica a oeste, longe dos outros quatro: no enquadramento
+// do Centro ele deixaria os demais pequenos demais.
 const ENQUADRAMENTO_CENTRO = [
-  "teatro-valdemar-de-oliveira",
-  "igreja-sao-jose-do-ribamar",
-  "cine-art-palacio",
-  "cinema-sao-luiz",
-  "edificio-jk",
+  "valdemar",
+  "ribamar",
+  "rua-da-guia-88",
+  "segadas-viana",
 ];
 
 const [origemBairros, origemAgua] = process.argv.slice(2);
@@ -159,7 +160,7 @@ const aguaProjetada = agua.features
   .map((f) => caminho(projetarAneis(f.geometry)));
 
 const pontos = {};
-for (const predio of prediosMock) {
+for (const predio of prediosOficiais) {
   const { latitude, longitude } = predio.coordenada;
   const [x, y] = projecao([longitude, latitude]);
   pontos[predio.id] = { x: arredonda(x), y: arredonda(y) };
@@ -168,7 +169,7 @@ for (const predio of prediosMock) {
   );
   if (bairro?.nome !== predio.bairro)
     console.warn(
-      `${predio.id}: o ponto cai em "${bairro?.nome ?? "nenhum bairro"}", o mock diz "${predio.bairro}".`,
+      `${predio.id}: o ponto cai em "${bairro?.nome ?? "nenhum bairro"}", a lista diz "${predio.bairro}".`,
     );
 }
 

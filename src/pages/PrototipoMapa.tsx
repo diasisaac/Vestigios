@@ -1,11 +1,11 @@
 import { domAnimation, LazyMotion } from "motion/react";
 import { Navbar } from "../components/layout/Navbar";
 import { MapaDosDados } from "../components/sections/MapaDosDados";
+import { prediosOficiais } from "../content/mapa-predios";
+import { textosMapa } from "../content/mapa-textos";
 import { navegacao, rotuloNavegacao } from "../content/pagina-inicial";
 import baseMapa from "../prototipo/mapa-base.json";
 import { gerarIndicadoresMock } from "../prototipo/mapa-indicadores-mock";
-import { textosMapa } from "../prototipo/mapa-interface";
-import { prediosMock } from "../prototipo/mapa-mock";
 import type { BaseMapa } from "../types/mapa";
 
 const base: BaseMapa = baseMapa;
@@ -34,7 +34,7 @@ export function PrototipoMapa() {
           {/* `m.*` com domAnimation: o componente motion completo pesa ~30 KB gzip a mais. */}
           <LazyMotion features={domAnimation} strict>
             <MapaDosDados
-              predios={prediosMock}
+              predios={prediosOficiais}
               base={base}
               serie={serie}
               textos={textosMapa}

@@ -7,7 +7,8 @@ export interface LinhaTabela {
 interface TabelaPrediosProps {
   id?: string;
   legenda: string;
-  aviso: string;
+  /** Só nas tabelas com dado fictício. */
+  aviso?: string;
   cabecalhos: readonly string[];
   linhas: readonly LinhaTabela[];
   vazia: string;
@@ -33,9 +34,11 @@ export function TabelaPredios({
       >
         {legenda}
       </h2>
-      <p className="mt-espaco-1 font-ibm-plex-mono text-12 leading-apuracao text-destaque">
-        {aviso}
-      </p>
+      {aviso && (
+        <p className="mt-espaco-1 font-ibm-plex-mono text-12 leading-apuracao text-destaque">
+          {aviso}
+        </p>
+      )}
       <div className="mt-espaco-3 overflow-x-auto">
         <table
           aria-labelledby={id}

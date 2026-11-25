@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useVistaMapa } from "../../hooks/useVistaMapa";
 import type {
   BaseMapa,
+  DadosTombamento,
   IdIndicador,
   Predio,
   SerieIndicadores,
@@ -32,8 +33,9 @@ interface MapaDosDadosProps {
 
 const SITUACOES: readonly SituacaoPredio[] = [
   "abandonado",
-  "reversao",
-  "a_confirmar",
+  "em_restauro",
+  "ocupado",
+  "demolido",
 ];
 
 /**
@@ -67,40 +69,31 @@ function quantil(ordenados: readonly number[], p: number) {
   return a + (b - a) * (posicao - abaixo);
 }
 
-function formatarData(data: string) {
-  const [ano, mes] = data.split("-");
-  return mes ? `${mes}/${ano ?? ""}` : data;
+/** Em `em_processo` o ano não entra: o prédio ainda não tem proteção definitiva. */
+function descreverProtecao(tombamento: DadosTombamento, textos: TextosMapa) {
+  const partes = [textos.valores.tombamento[tombamento.status]];
+  if (tombamento.orgao) partes.push(tombamento.orgao);
+  if (tombamento.ano !== undefined && tombamento.status !== "em_processo")
+    partes.push(String(tombamento.ano));
+  return partes.join(" · ");
 }
 
 function campos(predio: Predio, textos: TextosMapa): CampoFicha[] {
-  const { campos: rotulos, valores } = textos;
-  return [
+  const { campos: rotulos } = textos;
+  const lista: CampoFicha[] = [
     { rotulo: rotulos.bairro, valor: predio.bairro },
-    { rotulo: rotulos.anoConstrucao, valor: String(predio.anoConstrucao) },
-    { rotulo: rotulos.usoOriginal, valor: predio.usoOriginal },
-    { rotulo: rotulos.usoAtual, valor: predio.usoAtual },
+    { rotulo: rotulos.localizacao, valor: predio.localizacao },
     {
-      rotulo: rotulos.anosSemUso,
-      valor:
-        predio.anosSemUso === null ? valores.emUso : String(predio.anosSemUso),
-    },
-    {
-      rotulo: rotulos.tombamento,
-      valor: predio.tombamento.tombado
-        ? `${valores.tombadoPor} ${predio.tombamento.orgao}`
-        : valores.naoTombado,
-    },
-    {
-      rotulo: rotulos.proprietario,
-      valor: valores.proprietario[predio.tipoProprietario],
-    },
-    {
-      rotulo: rotulos.peuc,
-      valor: predio.notificacaoPeuc
-        ? `${valores.peuc[predio.notificacaoPeuc.obrigacao]} ${formatarData(predio.notificacaoPeuc.dataNotificacao)}`
-        : valores.semPeuc,
+      rotulo: rotulos.protecao,
+      valor: descreverProtecao(predio.tombamento, textos),
     },
   ];
+  if (predio.protecaoDetalhe)
+    lista.push({
+      rotulo: rotulos.sobreProtecao,
+      valor: predio.protecaoDetalhe,
+    });
+  return lista;
 }
 
 export function MapaDosDados({
@@ -307,13 +300,14 @@ export function MapaDosDados({
       conteudo: (
         <FichaPredio
           id="ficha-predio"
-          aviso={textos.aviso}
           nome={predio.nome}
           situacao={predio.situacao}
           rotuloSituacao={textos.situacoes[predio.situacao]}
+          rotuloSituacaoAtual={textos.campos.situacaoAtual}
+          situacaoAtual={predio.situacaoDetalhe}
           campos={campos(predio, textos)}
-          rotuloMemoria={textos.campos.memoria}
-          memoria={predio.memoria}
+          rotuloResumo={textos.campos.resumo}
+          resumo={predio.resumo}
           notas={[
             `${textos.valores.anoReferencia} ${String(predio.anoReferencia)}`,
             ...(predio.coordenada.coordenadaAproximada
@@ -558,25 +552,21 @@ export function MapaDosDados({
         </div>
         <TabelaPredios
           legenda={textos.tabela.legenda}
-          aviso={textos.aviso}
           cabecalhos={[
             textos.tabela.predio,
             textos.campos.situacao,
             textos.campos.bairro,
-            textos.campos.anoConstrucao,
-            textos.campos.usoOriginal,
-            textos.campos.usoAtual,
-            textos.campos.anosSemUso,
-            textos.campos.tombamento,
-            textos.campos.proprietario,
-            textos.campos.peuc,
+            textos.campos.localizacao,
+            textos.campos.protecao,
           ]}
           linhas={predios.map((p) => ({
             id: p.id,
             nome: p.nome,
             valores: [
               textos.situacoes[p.situacao],
-              ...campos(p, textos).map((c) => c.valor),
+              p.bairro,
+              p.localizacao,
+              descreverProtecao(p.tombamento, textos),
             ],
           }))}
           vazia={textos.tabela.vazia}

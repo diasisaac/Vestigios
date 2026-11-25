@@ -1,11 +1,10 @@
-import type { DataISO } from "./content";
-
 /**
  * Contrato do "Mapa dos Dados". Os mesmos nomes do componente Marcador de
  * prédio no Figma (`2:1084`), para a troca do mock pelos dados reais não
  * mexer na interface.
  */
-export type SituacaoPredio = "abandonado" | "reversao" | "a_confirmar";
+export type SituacaoPredio =
+  "abandonado" | "em_restauro" | "ocupado" | "demolido";
 
 export interface Coordenada {
   latitude: number;
@@ -16,43 +15,42 @@ export interface Coordenada {
   origem: string;
 }
 
+export type OrgaoPreservacao = "Iphan" | "Fundarpe" | "Prefeitura do Recife";
+
 /**
- * IEP: Imóvel Especial de Preservação, a proteção municipal (Lei 16.284/1997
- * e decretos), listada no dataset de IEPs da Prefeitura.
+ * `em_processo` nunca se lê como tombado: o prédio só ganha proteção
+ * definitiva quando o processo termina. IEP: Imóvel Especial de Preservação,
+ * a proteção municipal.
  */
-export type OrgaoPreservacao = "IPHAN" | "Fundarpe" | "Prefeitura (IEP)";
+export type StatusTombamento = "tombado" | "em_processo" | "iep" | "nenhum";
 
-export type Tombamento =
-  { tombado: false } | { tombado: true; orgao: OrgaoPreservacao };
-
-/** Nunca o nome do proprietário: regra editorial 3. */
-export type TipoProprietario = "publico" | "privado";
-
-/** Planilha de notificações do PEUC (ICPS, Prefeitura do Recife). */
-export interface NotificacaoPeuc {
-  obrigacao: "utilizar" | "edificar";
-  dataNotificacao: DataISO;
+export interface DadosTombamento {
+  status: StatusTombamento;
+  orgao?: OrgaoPreservacao;
+  ano?: number;
 }
 
 export interface Predio {
   id: string;
   nome: string;
+  localizacao: string;
+  /** Mesmo nome da base de bairros da Prefeitura; o script do mapa confere o ponto contra ele. */
+  bairro: string;
   coordenada: Coordenada;
   situacao: SituacaoPredio;
-  bairro: string;
-  anoConstrucao: number;
-  usoOriginal: string;
-  usoAtual: string;
-  /** null quando o prédio está em uso. */
-  anosSemUso: number | null;
-  tombamento: Tombamento;
-  tipoProprietario: TipoProprietario;
-  /** null quando o imóvel não consta da planilha do PEUC. */
-  notificacaoPeuc: NotificacaoPeuc | null;
-  /** O que o prédio era: parágrafo curto. */
-  memoria: string;
-  /** Ano a que os atributos se referem (regra editorial 5). */
+  /** O que se sabe da situação atual, com datas. */
+  situacaoDetalhe: string;
+  tombamento: DadosTombamento;
+  /** Complementa o status quando só órgão e ano não bastam. */
+  protecaoDetalhe?: string;
+  /** Resumo histórico e contexto. */
+  resumo: string;
+  /** Ano a que a situação se refere (regra editorial 5). */
   anoReferencia: number;
+  /** Matéria da reportagem que trata do imóvel. */
+  materiaSlug: string;
+  /** Âncora dentro da matéria, quando o imóvel não ocupa a matéria inteira. */
+  secaoAncora?: string;
   /** Ids registrados em docs/fontes.md que sustentam os atributos. */
   fonteIds: readonly string[];
 }
@@ -121,23 +119,15 @@ export interface TextosMapa {
   coordenadaAproximada: string;
   campos: {
     situacao: string;
+    situacaoAtual: string;
     bairro: string;
-    anoConstrucao: string;
-    usoOriginal: string;
-    usoAtual: string;
-    anosSemUso: string;
-    tombamento: string;
-    proprietario: string;
-    peuc: string;
-    memoria: string;
+    localizacao: string;
+    protecao: string;
+    sobreProtecao: string;
+    resumo: string;
   };
   valores: {
-    emUso: string;
-    naoTombado: string;
-    tombadoPor: string;
-    proprietario: Readonly<Record<TipoProprietario, string>>;
-    semPeuc: string;
-    peuc: Readonly<Record<NotificacaoPeuc["obrigacao"], string>>;
+    tombamento: Readonly<Record<StatusTombamento, string>>;
     anoReferencia: string;
   };
   tabela: {

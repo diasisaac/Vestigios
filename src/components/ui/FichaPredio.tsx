@@ -10,27 +10,31 @@ interface FichaPredioProps {
   id: string;
   /** Sem aba (ficha avulsa), o painel não leva o papel de tabpanel. */
   abaId?: string;
-  aviso: string;
   nome: string;
   situacao: SituacaoPredio;
   rotuloSituacao: string;
+  rotuloSituacaoAtual: string;
+  situacaoAtual: string;
   campos: readonly CampoFicha[];
-  rotuloMemoria: string;
-  memoria: string;
+  rotuloResumo: string;
+  resumo: string;
   notas: readonly string[];
+  acao?: { rotulo: string; href: string };
 }
 
 export function FichaPredio({
   id,
   abaId,
-  aviso,
   nome,
   situacao,
   rotuloSituacao,
+  rotuloSituacaoAtual,
+  situacaoAtual,
   campos,
-  rotuloMemoria,
-  memoria,
+  rotuloResumo,
+  resumo,
   notas,
+  acao,
 }: FichaPredioProps) {
   return (
     <div
@@ -39,10 +43,7 @@ export function FichaPredio({
       aria-labelledby={abaId}
       className="bg-superficie p-espaco-5"
     >
-      <p className="font-ibm-plex-mono text-12 leading-apuracao text-destaque">
-        {aviso}
-      </p>
-      <h2 className="mt-espaco-3 font-space-grotesk text-28 leading-mapa-ficha font-bold">
+      <h2 className="pr-espaco-6 font-space-grotesk text-28 leading-mapa-ficha font-bold">
         {nome}
       </h2>
       <p className="mt-espaco-3 inline-flex items-center gap-espaco-2 font-space-grotesk text-15 leading-mapa-corpo">
@@ -52,7 +53,13 @@ export function FichaPredio({
         />
         {rotuloSituacao}
       </p>
-      <dl className="mt-espaco-5 grid grid-cols-2 gap-x-espaco-4 gap-y-espaco-3 font-space-grotesk text-15 leading-mapa-corpo">
+      <h3 className="mt-espaco-4 font-space-grotesk text-15 leading-mapa-corpo text-texto-suave">
+        {rotuloSituacaoAtual}
+      </h3>
+      <p className="font-space-grotesk text-15 leading-mapa-corpo">
+        {situacaoAtual}
+      </p>
+      <dl className="mt-espaco-5 grid gap-y-espaco-3 font-space-grotesk text-15 leading-mapa-corpo">
         {campos.map((campo) => (
           <div key={campo.rotulo}>
             <dt className="text-texto-suave">{campo.rotulo}</dt>
@@ -61,9 +68,9 @@ export function FichaPredio({
         ))}
       </dl>
       <h3 className="mt-espaco-5 font-space-grotesk text-15 leading-mapa-corpo text-texto-suave">
-        {rotuloMemoria}
+        {rotuloResumo}
       </h3>
-      <p className="font-space-grotesk text-15 leading-mapa-corpo">{memoria}</p>
+      <p className="font-space-grotesk text-15 leading-mapa-corpo">{resumo}</p>
       {notas.map((nota) => (
         <p
           key={nota}
@@ -72,6 +79,14 @@ export function FichaPredio({
           {nota}
         </p>
       ))}
+      {acao && (
+        <a
+          href={acao.href}
+          className="mt-espaco-4 inline-flex min-h-11 items-center bg-terra-900 px-espaco-4 font-space-grotesk text-15 leading-mapa-corpo text-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+        >
+          {acao.rotulo}
+        </a>
+      )}
     </div>
   );
 }

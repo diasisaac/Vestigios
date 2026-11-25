@@ -24,8 +24,8 @@ export interface ConteudoPrimeiraMateria {
   alvo: string;
   rotulo: string;
   titulo: Texto;
-  blocos: readonly { subtitulo: Texto; texto: Texto }[];
-  citacao: { texto: Texto; autor: Texto };
+  blocos: readonly { subtitulo?: Texto; texto: Texto }[];
+  citacao?: { texto: Texto; autor: Texto };
 }
 
 export type Estrofes = readonly (readonly string[])[];
@@ -118,13 +118,17 @@ export interface ConteudoGuia {
       titulo: string;
       observacao: Texto;
       estatisticas: readonly Estatistica[];
-      pendencia: Pendente;
+      nota: Texto;
     };
     custo: {
+      /** Âncora para a qual o mapa aponta o prédio da Rua da Guia. */
+      alvo: string;
       titulo: string;
       imagem: Pendente;
       texto: Texto;
       pendencia: Pendente;
     };
   };
+  fechamento: Texto;
+  fontes: { rotulo: string; texto: string };
 }
